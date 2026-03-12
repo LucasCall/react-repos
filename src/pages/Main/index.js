@@ -1,13 +1,23 @@
-import React, {useState, useCallback, use } from "react";
+import React, {useState, useCallback, useEffect } from "react";
 import { FaGithub, FaPlus, FaSpinner, FaBars, FaTrash } from 'react-icons/fa'
 import { Container, Form, SubmitButton, List, DeleteButton } from "./style";
+import { Link } from 'react-router-dom';
 
 import api from '../../services/api';
 
  export default function Main() {
     const [newRepo, setNewRepo] = useState('');
-    const [repositorios, setRepositorios] = useState([]);
+    const [repositorios, setRepositorios] = useState(() => {
+        const repoStorage = localStorage.getItem('repos');
+        return repoStorage ? JSON.parse(repoStorage) : [];
+    });
     const [loading, setLoading] = useState(false);
+    const [alert, setAlert] = useState(null);
+
+    //Salva os repositórios no localStorage
+    useEffect(() => {
+        localStorage.setItem('repos', JSON.stringify(repositorios));
+    }, [repositorios]);
 
     const handleSubmit = useCallback((e) => {
         e.preventDefault();
@@ -15,8 +25,16 @@ import api from '../../services/api';
         async function submit() {
             setLoading(true);
             try {
+                if (newRepo === '') {
+                    throw new Error('Você precisa indicar um repositório');
+                }
                 const response = await api.get(`/repos/${newRepo}`);
             
+                const hasRepo = repositorios.find(r => r.name === newRepo);
+                if (hasRepo) {
+                    throw new Error('Repositório duplicado');
+                }
+
                 const data = {
                     name: response.data.full_name,
             };
@@ -24,6 +42,7 @@ import api from '../../services/api';
             setRepositorios((prevRepositorios) => [...prevRepositorios, data]);
             setNewRepo('');
             } catch (error) {
+                setAlert(true);
                 console.log(error);
             } finally {
                 setLoading(false);
@@ -32,10 +51,11 @@ import api from '../../services/api';
         }
 
         submit();
-    }, [newRepo]);
+    }, [newRepo, repositorios]);
 
     function handleInputChange(e) {
         setNewRepo(e.target.value);
+        setAlert(null);
     }
 
     const handleDelete = useCallback((repo) => {
@@ -51,7 +71,7 @@ import api from '../../services/api';
                 Meus Repositórios
             </h1>
 
-            <Form onSubmit={handleSubmit}>
+            <Form onSubmit={handleSubmit} error={alert ? 1 : 0}>
                 <input 
                 type="text" 
                 placeholder="Adicionar Repositório" 
@@ -78,9 +98,9 @@ import api from '../../services/api';
                             </DeleteButton>
                             {repo.name}
                         </span>
-                        <a href="">
+                        <Link to={`/repositorio/${encodeURIComponent(repo.name)}`}>
                             <FaBars size={20} />
-                        </a>
+                        </Link>
                     </li>
                 ))}
             </List>
@@ -88,3 +108,4 @@ import api from '../../services/api';
         </>
      );
  }
+
