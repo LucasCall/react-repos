@@ -88,6 +88,12 @@ export const Issueslist = styled.ul `
         div {
             flex: 1;
             margin-left: 15px;
+
+            span.state-tag {
+                padding-right: 5px;
+
+                }
+
             strong {
                 font-size: 16px;
                 
@@ -101,18 +107,22 @@ export const Issueslist = styled.ul `
                     }
                 }
 
-                span {
-                    
-                    background: #00a57c;
-                    color: #eee;
-                    border-radius: 2px;
-                    font-size: 12px;
-                    font-weight: 600;
-                    height: 20px;
-                    padding: 3px 4px;
-                    margin-left: 10px;
-                }
+                div {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 10px;
+                    margin-left: 0;
                 
+                    span {
+                        background: #2c1370;
+                        color: #eee;
+                        border-radius: 2px;
+                        font-size: 12px;
+                        font-weight: 600;
+                        height: 20px;
+                        padding: 3px 4px;
+                    }
+                }
             }
             
             p {
@@ -124,6 +134,58 @@ export const Issueslist = styled.ul `
         
         svg {
             color: #000;
+        }
+    }
+`;
+
+export const PageActions = styled.div `
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+
+    button {
+        outline: 0;
+        border: 0;
+        background: #0071db;
+        color: #fff;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 600;
+        transition: 0.3s;
+
+        &:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        &:hover:not(:disabled) {
+            background: #00a57c;
+        }
+    }
+`;
+
+export const FilterList = styled.div `
+    margin-top: 30px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    
+    button {
+        outline: 0;
+        border: 0;
+        background: #868686;
+        color: #fff;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 600;
+        transition: 0.3s;
+        &:hover {
+            background: #0071dbaf;
+        }
+
+        &:nth-child(${props => props.active + 1}) {
+            background: #0071db;
         }
     }
 `;
